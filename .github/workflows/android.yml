@@ -1,0 +1,104 @@
+# Builds the Radar Android app (APK) and publishes it as a GitHub Release,
+# so it can be downloaded straight from a phone:
+# https://github.com/lordghostsnow/radar-web/releases/latest/download/radar.apk
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # the Capacitor CLI needs Node 24+
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build
+      - run: npx vitest run
+      - run: npx cap sync android
+
+      # Optional stable release key, stored only as repository secrets
+      # (RADAR_KEYSTORE_BASE64, RADAR_KEYSTORE_PASSWORD, RADAR_KEY_ALIAS, RADAR_KEY_PASSWORD).
+      # Without them the APK is signed with a debug key that is kept in the
+      # Actions cache, so new builds still install over the old one.
+      - name: Release key (if set up)
+        env:
+          KS: ${{ secrets.RADAR_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/radar.jks"
+            echo "RADAR_KEYSTORE_PATH=$RUNNER_TEMP/radar.jks" >> "$GITHUB_ENV"
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
+      - name: Keep the debug key between builds
+        if: env.VARIANT == 'debug'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: radar-debug-keystore
+      - name: Make the debug key (first build only)
+        if: env.VARIANT == 'debug'
+        run: |
+          if [ ! -f ~/.android/debug.keystore ]; then
+            mkdir -p ~/.android
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Radar Debug,O=Radar,C=MA"
+          fi
+
+      - name: Unit tests and APK
+        working-directory: android
+        env:
+          RADAR_KEYSTORE_PASSWORD: ${{ secrets.RADAR_KEYSTORE_PASSWORD }}
+          RADAR_KEY_ALIAS: ${{ secrets.RADAR_KEY_ALIAS }}
+          RADAR_KEY_PASSWORD: ${{ secrets.RADAR_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          TASK=assemble$(echo "${VARIANT:0:1}" | tr a-z A-Z)${VARIANT:1}
+          ./gradlew --no-daemon testDebugUnitTest "$TASK" -PradarVersionCode="$VERSION_CODE"
+          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT.apk" "$GITHUB_WORKSPACE/radar.apk"
+
+      - name: Check the APK
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$AAPT" dump badging radar.apk | tee badging.txt | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|launchable-activity)"
+          grep -q "package: name='io.github.lordghostsnow.radar'" badging.txt
+          "$APKSIGNER" verify --print-certs radar.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
+          unzip -l radar.apk | grep -q "assets/public/index.html"
+          ls -l radar.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar-apk
+          path: radar.apk
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-v1.0.$VERSION_CODE"
+          gh release create "$TAG" radar.apk --target "$GITHUB_SHA" --latest \
+            --title "Radar for Android 1.0.$VERSION_CODE" \
+            --notes "Android app built from ${GITHUB_SHA::7}. On your phone, download radar.apk below and open it to install (allow installs from your browser when Android asks)."

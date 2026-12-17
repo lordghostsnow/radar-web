@@ -2,7 +2,9 @@
 
 Radar is the web and phone side of your LinkedIn job-hunt system. It reads the posts the browser extension saves to your Google Sheet, lets you sort them (Inbox, Pipeline, post detail), edit keywords and score weights, and shows whether the extension is running or paused on a captcha.
 
-It is an installable web app (PWA). On Android you install it from Chrome, and it then appears in the share menu, so a LinkedIn post shared from the LinkedIn app lands in Radar.
+It is an installable web app (PWA) and an Android app. Install the APK (section 4) or the web app from Chrome, and Radar appears in the share menu, so a LinkedIn post shared from the LinkedIn app lands in Radar.
+
+**Android APK:** https://github.com/lordghostsnow/radar-web/releases/latest/download/radar.apk
 
 **Live app:** https://lordghostsnow.github.io/radar-web/ (published from this repository by GitHub Pages).
 
@@ -86,19 +88,33 @@ Other free hosts work too: Cloudflare Pages or Netlify (build `npm run build`, o
 
 ## 4. Install on your Android phone
 
+### Option A: the Radar app (APK)
+
+1. On the phone, open **https://github.com/lordghostsnow/radar-web/releases/latest/download/radar.apk** in Chrome. The file `radar.apk` downloads (a few MB).
+2. Open the downloaded file (Chrome's download bar, or the **Files** app > Downloads).
+3. Android asks whether to allow installs from Chrome: tap **Settings**, turn on **Allow from this source**, go back, then tap **Install**. Play Protect may warn that it doesn't know the developer: tap **More details > Install anyway**.
+4. Open **Radar** from the app drawer. It works offline, with no browser bar, and **Share > Radar** from the LinkedIn app opens the Add a post screen.
+
+Every push to `main` builds a new APK (**Actions > Build Android APK**) and publishes it on the **Releases** page. To update, download and open the new `radar.apk`; it installs over the old one and keeps your settings.
+
+The APK is signed with a debug key kept in the Actions cache. If that cache expires (after 7 days without a build), the next APK has a new key and Android refuses to install it over the old one: uninstall Radar first, then re-enter your settings. For a permanent key, create one with `keytool` on your computer and add it as repository secrets `RADAR_KEYSTORE_BASE64` (the .jks file in base64), `RADAR_KEYSTORE_PASSWORD`, `RADAR_KEY_ALIAS` and `RADAR_KEY_PASSWORD`; the workflow then builds a signed release APK. Never commit the key.
+
+The Android project lives in `android/` (Capacitor). To rebuild it yourself: `npm run build && npx cap sync android`, then `cd android && ./gradlew assembleDebug` (needs Node 24+, Java 21 and the Android SDK).
+
+### Option B: install the web app from Chrome
+
 1. On the phone, open **https://lordghostsnow.github.io/radar-web/** in **Chrome**.
 2. Tap Chrome's menu (three dots), then **Install app** (some phones say **Add to Home screen**). You can also go to Radar's **Settings > Phone app** and press **Install**.
 3. Open Radar from the home screen. It runs full screen and opens on sample data.
-4. In **Settings**, type your first name if you want the greeting and email sign-off to use it.
-5. To use your real posts, connect your Google Sheet in **Settings > Connection** (section 2 above). That part is yours to do once, in your own Google account: create the Sheet, paste `Code.gs`, run `setup`, deploy the web app, then paste its `/exec` URL and token into Radar on each device.
+
+### First steps (both options)
+
+- In **Settings**, type your first name if you want the greeting and email sign-off to use it.
+- To use your real posts, connect your Google Sheet in **Settings > Connection** (section 2 above). That part is yours to do once, in your own Google account: create the Sheet, paste `Code.gs`, run `setup`, deploy the web app, then paste its `/exec` URL and token into Radar on each device.
 
 ### Share from LinkedIn
 
-In the LinkedIn app, on a post: **Share > Radar**. Radar opens on the Share screen, shows the cleaned link (tracking parameters removed), tells you if the post is already saved, and adds it to your Inbox with an optional note. Android only lists installed web apps in the share menu, so install first.
-
-### Optional: a real APK (Trusted Web Activity)
-
-If you want an APK file instead of the installed web app, wrap the site with Bubblewrap (`npm i -g @bubblewrap/cli`, then `bubblewrap init --manifest https://lordghostsnow.github.io/radar-web/manifest.webmanifest` and `bubblewrap build`). It needs the Android SDK and a signing key. The installed web app already covers what you need, so this is only worth it for Play Store distribution.
+In the LinkedIn app, on a post: **Share > Radar**. Radar opens on the Share screen, shows the cleaned link (tracking parameters removed), tells you if the post is already saved, and adds it to your Inbox with an optional note. Radar must be installed (APK or web app) to show up in the share menu.
 
 ---
 
@@ -150,7 +166,7 @@ A plain GET on the `/exec` URL returns `{ok:true, data:{name:"Radar API", versio
 
 ## 8. Tests
 
-`npm test` runs 120 tests in 8 files:
+`npm test` runs 128 tests in 10 files:
 
 - LinkedIn link parsing and cleaning, Sheet row mapping, config, time helpers
 - Sheet data source: requests, errors (timeout, network, HTML answer, unauthorized), offline cache
@@ -159,9 +175,10 @@ A plain GET on the `/exec` URL returns `{ok:true, data:{name:"Radar API", versio
 - Contract tests: the app's real Sheet client talking to the real `Code.gs`
 - 35 interface tests at phone (390 px) and desktop (1280 px) widths: navigation, keyboard shortcuts, theme switch, first-name setting, captcha banner, empty, error, cached and unauthorized states, 1,500 posts, share flows, pipeline moves and undo, settings validation
 - Build checks: manifest, share target, icon sizes, service worker precache and offline fallback, no secrets in the build
+- Android app checks: bundled build, share-menu entry, internet permission only, no signing key in the repository (plus 3 JUnit tests for the share address, run by the APK workflow)
 
 ### Not tested here
 
-- Installing on a real Android phone and sharing from the LinkedIn app.
+- Installing the APK or the web app on a real Android phone and sharing from the LinkedIn app.
 - The service worker and offline mode running in a real browser (the build output is checked, but no real browser was available).
 - A live Apps Script deployment in a Google account, and real Telegram and email delivery.

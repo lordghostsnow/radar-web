@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Android signing keys never go in the repository
+*.jks
+*.keystore

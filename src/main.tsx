@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { isNativeApp } from './lib/native'
 import { applyTheme, loadSettings } from './lib/settings'
 import './index.css'
 
@@ -20,8 +21,8 @@ createRoot(document.getElementById('root')!).render(
 )
 
 // Offline support. Some hosts (and preview frames) refuse service workers;
-// the app works without one.
-if ('serviceWorker' in navigator && import.meta.env.PROD && window.self === window.top) {
+// the app works without one. The Android APK carries its files, so it needs none.
+if ('serviceWorker' in navigator && import.meta.env.PROD && window.self === window.top && !isNativeApp()) {
   import('virtual:pwa-register')
     .then(({ registerSW }) => registerSW({ immediate: true }))
     .catch(() => {})
