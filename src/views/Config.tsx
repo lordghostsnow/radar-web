@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ExtChip } from '../components/ExtStatus'
 import { Button, Icon, Spinner } from '../components/ui'
 import { SampleSource } from '../data/sample'
@@ -123,7 +123,14 @@ export function ConfigView() {
   // Keywords form
   const [draft, setDraft] = useState<RadarConfig>(config)
   const [saving, setSaving] = useState(false)
-  useEffect(() => setDraft(config), [config])
+  // When the saved keywords arrive or change, follow them, but never wipe edits
+  // the user has already started (the Sheet can answer after they begin typing).
+  const synced = useRef(config)
+  useEffect(() => {
+    const prev = synced.current
+    synced.current = config
+    setDraft((d) => (JSON.stringify(d) === JSON.stringify(prev) ? config : d))
+  }, [config])
   const dirty = JSON.stringify(draft) !== JSON.stringify(config)
 
   const install = useInstallPrompt()

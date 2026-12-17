@@ -458,6 +458,34 @@ describe('settings', () => {
     expect(JSON.parse(localStorage.getItem('radar.sample.config.v1')!).skills).toContain('Microsoft Fabric')
   })
 
+  it('keeps keyword edits made before the saved keywords finish loading', async () => {
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    const real = SampleSource.prototype.getConfig
+    const loads: Promise<unknown>[] = []
+    const spy = vi.spyOn(SampleSource.prototype, 'getConfig').mockImplementation(function (this: SampleSource) {
+      const p = gate.then(() => real.call(this))
+      loads.push(p)
+      return p
+    })
+    try {
+      const { user } = await renderApp({ hash: 'config' })
+      const skills = await screen.findByTestId('chips-your-skills')
+      await user.type(within(skills).getByRole('textbox'), 'Qlik{Enter}')
+      expect(within(skills).getByText('Qlik')).toBeInTheDocument()
+      expect(loads.length).toBeGreaterThan(0)
+      await act(async () => {
+        release()
+        await Promise.all(loads)
+        await new Promise((r) => setTimeout(r, 0))
+      })
+      expect(within(skills).getByText('Qlik')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Save keywords/ })).toBeEnabled()
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   it('reset and large-data tools rebuild the data', async () => {
     const { user } = await renderApp({ hash: 'config' })
     await user.click(await screen.findByRole('button', { name: 'Load 1,500 posts' }))

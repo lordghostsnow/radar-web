@@ -29,7 +29,7 @@ Open the address it prints (usually http://localhost:5173).
 | `npm run dev` | Development server with live reload |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build locally (service worker active) |
-| `npm test` | Build, then run all 119 tests |
+| `npm test` | Build, then run all 120 tests |
 | `npm run typecheck` | TypeScript only |
 | `npm run lint` | Oxlint |
 
@@ -150,14 +150,14 @@ A plain GET on the `/exec` URL returns `{ok:true, data:{name:"Radar API", versio
 
 ## 8. Tests
 
-`npm test` runs 119 tests in 8 files:
+`npm test` runs 120 tests in 8 files:
 
 - LinkedIn link parsing and cleaning, Sheet row mapping, config, time helpers
 - Sheet data source: requests, errors (timeout, network, HTML answer, unauthorized), offline cache
 - Sample data source: statuses, dedupe, shared posts, alerts, large data
 - Apps Script `Code.gs` run in a simulated Google environment (27 tests: setup, token, lock, upsert rules, formula escaping, alerts, status)
 - Contract tests: the app's real Sheet client talking to the real `Code.gs`
-- 34 interface tests at phone (390 px) and desktop (1280 px) widths: navigation, keyboard shortcuts, theme switch, first-name setting, captcha banner, empty, error, cached and unauthorized states, 1,500 posts, share flows, pipeline moves and undo, settings validation
+- 35 interface tests at phone (390 px) and desktop (1280 px) widths: navigation, keyboard shortcuts, theme switch, first-name setting, captcha banner, empty, error, cached and unauthorized states, 1,500 posts, share flows, pipeline moves and undo, settings validation
 - Build checks: manifest, share target, icon sizes, service worker precache and offline fallback, no secrets in the build
 
 ### Not tested here
