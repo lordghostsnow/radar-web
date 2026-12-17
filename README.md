@@ -76,7 +76,7 @@ This repository publishes itself. Every push to `main` runs `.github/workflows/p
 
 - The build uses relative paths (`base: './'` in `vite.config.ts`), so the app, the manifest, the service worker and the share target all work under the `/radar-web/` sub-path.
 - To redeploy without a code change: **Actions > Deploy to GitHub Pages > Run workflow**.
-- Settings > Pages must have **Source: GitHub Actions** (already set).
+- One-time setup on GitHub: **Settings > General > Change visibility > Public** (free Pages needs a public repository), then **Settings > Pages > Source: GitHub Actions**, then **Actions > Deploy to GitHub Pages > Run workflow**.
 
 The repository is public, which free GitHub Pages needs. That is safe because the code holds no token, Sheet link or personal detail: the Apps Script URL, the token and your first name live only in each browser's local storage, set from Radar's Settings.
 
