@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+/* Every colour and font is a CSS variable, switched by data-theme on <html>.
+   Tailwind utilities read these variables, so adding a theme later touches
+   no component. Signal (dark) and Morning Paper (light) come from the Radar
+   design page. */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-2: #1f2630;
+  --line: #222a33;
+  --line-2: #2a323d;
+  --ink: #e6edf3;
+  --ink-2: #b4c0cc;
+  --muted: #9aa7b4;
+  --primary: #3ddc97;
+  --on-primary: #0d1117;
+  --good: #3ddc97;
+  --good-bg: #13201b;
+  --good-line: #24463a;
+  --selected: #1a2a24;
+  --warn: #f5b84b;
+  --warn-bg: #221c11;
+  --warn-line: #4a3a1c;
+  --info: #6ca8ff;
+  --danger: #ff7b72;
+  --danger-bg: #2a1215;
+  --danger-line: #5a2328;
+  --ring-empty: #3a4450;
+  --font-head: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-title: Inter, system-ui, sans-serif;
+  --title-size: 15px;
+  --post-font: Inter, system-ui, sans-serif;
+  --post-size: 15px;
+  --rule: 1px solid var(--line);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --panel: #fbf9f4;
+  --panel-2: #ede8dd;
+  --line: #e2dacb;
+  --line-2: #d9d0bf;
+  --ink: #2b2620;
+  --ink-2: #5a5146;
+  --muted: #6b6155;
+  --primary: #b5502e;
+  --on-primary: #ffffff;
+  --good: #3f6b5c;
+  --good-bg: #e8f0ec;
+  --good-line: #b9cfc5;
+  --selected: #f3e3da;
+  --warn: #8a5e0e;
+  --warn-bg: #f6ecd6;
+  --warn-line: #e0c793;
+  --info: #3b5e8c;
+  --danger: #a3261b;
+  --danger-bg: #f8e1dc;
+  --danger-line: #e3a99f;
+  --ring-empty: #c9bfad;
+  --font-head: Fraunces, Georgia, serif;
+  --font-mono: Inter, system-ui, sans-serif;
+  --font-title: Fraunces, Georgia, serif;
+  --title-size: 17px;
+  --post-font: Fraunces, Georgia, serif;
+  --post-size: 17px;
+  --rule: 3px double #2b2620;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-good: var(--good);
+  --color-good-bg: var(--good-bg);
+  --color-good-line: var(--good-line);
+  --color-selected: var(--selected);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-info: var(--info);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-line: var(--danger-line);
+  --font-head: var(--font-head);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-title: var(--font-title);
+  --font-post: var(--post-font);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+input,
+textarea,
+select {
+  font-size: 16px; /* stops iOS/Android zoom on focus */
+}
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+a {
+  color: var(--good);
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 5px;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.title-font {
+  font-family: var(--font-title);
+  font-size: var(--title-size);
+}
+.post-text {
+  font-family: var(--post-font);
+  font-size: var(--post-size);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.rule-b {
+  border-bottom: var(--rule);
+}
+.pb-safe {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sweep {
+  animation: sweep 2.4s linear infinite;
+}
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+.rise {
+  animation: rise 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sweep,
+  .rise {
+    animation: none !important;
+  }
+  * {
+    transition: none !important;
+  }
+}
